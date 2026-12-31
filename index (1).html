@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Respostas ao cliente: Produto não encontrado</title>
+<meta name="claude:search" content="Gerador de respostas a clientes sobre produtos não encontrados nas lojas Barra Oeste. A pessoa escolhe a loja, o produto e a solução, e copia um e-mail pronto. Formulário e prévia lado a lado, com cabeçalho verde.">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f2f6f1;--card:#fff;--ink:#132016;--line:#c5d3c4;--green:#4cbb4a;--soft:#dff2dc;--warn:#9a4d00}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#101712;--card:#19231b;--ink:#eaf2e9;--line:#35473a;--soft:#22402a;--warn:#ffbd70}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#101712;--card:#19231b;--ink:#eaf2e9;--line:#35473a;--soft:#22402a;--warn:#ffbd70}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif}
+header{background:var(--green);color:#000;padding:20px 16px}
+header div,main{max-width:1060px;margin:auto}
+h1{margin:0;font-size:1.6rem;font-weight:800}
+header p{margin:0}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px;padding:20px 16px}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px}
+label,legend{display:block;font-weight:600;margin:12px 0 4px}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:9px}
+fieldset{border:0;padding:0;margin:0}
+.op{display:flex;gap:10px;font-weight:400;border:1px solid var(--line);border-radius:6px;padding:9px;margin:6px 0;cursor:pointer}
+.op:has(:checked){background:var(--soft);border-color:var(--green);font-weight:600}
+.op input{width:auto}
+textarea#msg{min-height:420px;resize:vertical}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button,.btns a{font:600 .95rem Figtree,system-ui,sans-serif;border:1px solid var(--green);border-radius:6px;padding:9px 14px;background:var(--card);color:var(--ink);cursor:pointer;text-decoration:none}
+button.p{background:var(--green);color:#000}
+:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+#aviso{color:var(--warn);font-weight:600;min-height:1.5em;margin:8px 0 0}
+footer{text-align:center;padding:0 16px 20px;font-size:.85rem}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><div><h1>Respostas ao cliente</h1><p>Produto não encontrado | Grupo Barra Oeste</p></div></header>
+<main>
+<section>
+<label for="cli">Nome do cliente (opcional)</label><input id="cli">
+<label for="email">E-mail do cliente</label><input id="email" type="email">
+<label for="loja">Loja visitada</label><select id="loja"><option value="">Selecione a loja</option></select>
+<label for="prod">Produto procurado</label><input id="prod" placeholder="Ex.: Iogurte grego sem lactose 100 g">
+<fieldset id="sol"><legend>Solução</legend>
+<label class="op"><input type="radio" name="s" value="1">Chegou ao estoque e vai para a gôndola</label>
+<label class="op"><input type="radio" name="s" value="2">Acabou no estoque, compra já refeita</label>
+<label class="op"><input type="radio" name="s" value="3">Não faz parte do nosso mix</label>
+<label class="op"><input type="radio" name="s" value="4">Descontinuado pela indústria</label>
+</fieldset>
+<div id="bData" hidden><label for="data">Previsão de reabastecimento</label><input id="data" type="date"></div>
+<div id="bAlt" hidden><label for="alt">Produtos correspondentes (um por linha)</label><textarea id="alt" rows="3"></textarea></div>
+<label for="quem">Seu nome (assinatura)</label><input id="quem">
+<div class="btns"><button id="limpar">Limpar para o próximo cliente</button></div>
+</section>
+<section>
+<label for="assunto">Assunto</label><input id="assunto">
+<label for="msg">Mensagem (pode editar antes de enviar)</label><textarea id="msg"></textarea>
+<p id="aviso" role="status"></p>
+<div class="btns">
+<button class="p" id="cMsg">Copiar mensagem</button>
+<button id="cAss">Copiar assunto</button>
+<button id="outra">Gerar outra versão</button>
+<a id="gmail" target="_blank" rel="noopener">Abrir no Gmail</a>
+</div>
+</section>
+</main>
+<footer>Produzido por Tatiana C. Batista – GBO</footer>
+<script>
+const lojas=[
+["Abelardo Bueno","Av. Embaixador Abelardo Bueno, 2820, Barra da Tijuca"],
+["Barra Mandala","Av. das Américas, 6455, Barra da Tijuca"],
+["Cachamorra","Estr. da Cachamorra, 1270, Campo Grande"],
+["Cascadura","R. Cerqueira Daltro, 51, Cascadura"],
+["Gardênia","Av. Tenente Muniz de Aragão, 1989, Gardênia"],
+["Magarça","Estr. do Magarça, 3663, Guaratiba"],
+["Pedra de Guaratiba","Estr. da Matriz, 65, Pedra de Guaratiba"],
+["Recreio","Avenida das Américas, 14041, Recreio"],
+["Riachuelo","R. Riachuelo, 232, Centro"],
+["Tanque","Av. Geremário Dantas, 215, Tanque"],
+["Terreirão","Rua do Arquiteto, 368, Recreio"],
+["Via Parque","Av. Ayrton Senna, 3000, Barra da Tijuca"],
+["Parada de Lucas","R. Cordovil, 346, Parada de Lucas"],
+["Santa Cruz","Rua Felipe Cardoso, 1127, loja 101, Santa Cruz"]];
+const $=id=>document.getElementById(id);
+lojas.forEach((l,i)=>$("loja").add(new Option(l[0],i)));
+let v=Math.floor(Math.random()*3);
+const pick=(a,d=0)=>a[(v+d)%a.length];
+function gerar(){
+const s=document.querySelector("[name=s]:checked")?.value;
+$("bData").hidden=s!=="2";$("bAlt").hidden=!(s==="3"||s==="4");
+const l=lojas[$("loja").value],p=$("prod").value.trim(),cli=$("cli").value.trim(),quem=$("quem").value.trim();
+const d=$("data").value.split("-").reverse().join("/");
+const alt=$("alt").value.split("\n").map(x=>x.trim()).filter(Boolean);
+const falta=[];
+if(!l)falta.push("a loja");if(!p)falta.push("o produto");if(!s)falta.push("a solução");
+if(s==="2"&&!d)falta.push("a data prevista");
+if((s==="3"||s==="4")&&!alt.length)falta.push("os produtos correspondentes");
+if(falta.length){$("msg").value="";$("assunto").value="";$("aviso").textContent="Para gerar a mensagem, preencha "+falta.join(", ")+".";link();return}
+$("aviso").textContent="";
+const ola=pick(["Olá","Oi","Olá"])+(cli?", "+cli:"")+pick(["! Tudo bem?",", tudo bem?","! Esperamos que esteja bem."]);
+const obrigado=pick([
+`Obrigado por nos contar que não encontrou ${p} na nossa loja ${l[0]} (${l[1]}).`,
+`Recebemos a sua mensagem sobre ${p}, que você procurou na nossa loja ${l[0]} (${l[1]}), e agradecemos por dedicar um tempo para nos avisar.`,
+`Que bom que você nos escreveu! Sabemos como é chato ir até a loja ${l[0]} (${l[1]}) e não encontrar ${p}.`],1);
+const lista="\n\n"+alt.map(a=>"• "+a).join("\n");
+const sol={
+1:[`Temos uma boa notícia: o produto ${p} já chegou ao estoque da loja e vai seguir para o abastecimento da gôndola.`,
+`Fomos verificar e trazemos boas notícias. O produto ${p} já está no estoque da loja e seguirá para a gôndola.`,
+`O produto ${p} chegou ao estoque da loja! Agora ele segue para o abastecimento da gôndola.`],
+2:[`Fomos verificar: o produto ${p} acabou nos estoques, mas já refizemos a compra. A previsão de reabastecimento é ${d}.`,
+`O estoque do produto ${p} acabou, mas a nova compra já foi feita e esperamos reabastecer em ${d}.`,
+`Já providenciamos uma nova compra do produto ${p}, que havia acabado nos estoques. A previsão é que ele volte em ${d}.`],
+3:[`Infelizmente, ainda não trabalhamos com o produto ${p} em nosso mix, mas já encaminhamos a sua dica para o setor Comercial avaliar.`,
+`No momento, o produto ${p} não faz parte do nosso mix. A sua sugestão já foi encaminhada ao setor Comercial para avaliação.`,
+`O produto ${p} infelizmente não está no nosso mix hoje. Gostamos da dica e já a enviamos ao setor Comercial para análise.`],
+4:[`Infelizmente, a própria indústria descontinuou a produção do produto ${p}.`,
+`Fomos verificar e descobrimos que o produto ${p} deixou de ser fabricado pela indústria.`,
+`A notícia não é a que gostaríamos de dar: a indústria encerrou a produção do produto ${p}.`]};
+let corpo=pick(sol[s],2);
+if(s==="3")corpo+=" "+pick(["Enquanto isso, se quiser experimentar algo novo, temos estas opções:","Até lá, separamos algumas alternativas que talvez agradem:","Se topar provar algo diferente, sugerimos:"])+lista;
+if(s==="4")corpo+=" "+pick(["Se quiser experimentar algo novo no lugar dele, temos estas opções:","Separamos algumas alternativas para substituí-lo:","Para não ficar sem, sugerimos experimentar:"])+lista;
+const fim=pick(["Qualquer outra necessidade, é só responder este e-mail.","Se precisar de mais alguma coisa, estamos à disposição.","A sua opinião nos ajuda muito. Conte sempre com a gente."]);
+const tchau=pick(["Um abraço,","Até a próxima visita!","Com carinho,"],1);
+$("msg").value=[ola,obrigado,corpo,fim,tchau+"\n"+(quem?quem+"\n":"")+"Equipe Barra Oeste – loja "+l[0]].join("\n\n");
+$("assunto").value=pick([`Sobre o produto que você procurou na loja ${l[0]}`,`Retorno sobre ${p}`,`Fomos verificar: ${p}`]);
+link();
+}
+function link(){$("gmail").href="https://mail.google.com/mail/?view=cm&fs=1&"+new URLSearchParams({to:$("email").value,su:$("assunto").value,body:$("msg").value})}
+async function copiar(id){
+const el=$(id);if(!el.value)return;
+try{await navigator.clipboard.writeText(el.value)}catch(e){el.select();if(!document.execCommand("copy")){$("aviso").textContent="Texto selecionado. Use Ctrl+C para copiar.";return}}
+$("aviso").textContent="Copiado.";
+}
+["cli","loja","prod","data","alt","quem","sol"].forEach(i=>$(i).addEventListener("input",gerar));
+["email","msg","assunto"].forEach(i=>$(i).addEventListener("input",link));
+$("cMsg").onclick=()=>copiar("msg");$("cAss").onclick=()=>copiar("assunto");
+$("outra").onclick=()=>{v++;gerar()};
+$("limpar").onclick=()=>{["cli","email","loja","prod","data","alt"].forEach(i=>$(i).value="");document.querySelectorAll("[name=s]").forEach(r=>r.checked=false);v++;gerar()};
+gerar();
+</script>
+</body>
+</html>
